@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\V1\AccountDeletionRequestController;
@@ -40,6 +41,8 @@ Route::prefix('v1')->group(function () {
             ->name('products.price');
         Route::patch('products/{product}/stock', [ProductController::class, 'adjustStock'])
             ->name('products.stock');
+
+        Route::apiResource('invoices', InvoiceController::class);
     });
 
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
@@ -48,3 +51,4 @@ Route::prefix('v1')->group(function () {
         return response()->json(['message' => 'Email verified.']);
     })->middleware(['auth:sanctum', 'signed'])->name('verification.verify');
 });
+
