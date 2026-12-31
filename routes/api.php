@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\V1\AccountDeletionRequestController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -33,6 +34,12 @@ Route::prefix('v1')->group(function () {
         Route::patch('/profile', [ProfileController::class, 'update']);
 
         Route::apiResource('clients', ClientController::class);
+
+        Route::apiResource('products', ProductController::class);
+        Route::patch('products/{product}/price', [ProductController::class, 'updatePrice'])
+            ->name('products.price');
+        Route::patch('products/{product}/stock', [ProductController::class, 'adjustStock'])
+            ->name('products.stock');
     });
 
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
