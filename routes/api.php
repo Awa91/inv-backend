@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\V1\AccountDeletionRequestController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -30,6 +31,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::patch('/profile', [ProfileController::class, 'update']);
+
+        Route::apiResource('clients', ClientController::class);
     });
 
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {

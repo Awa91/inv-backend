@@ -40,19 +40,19 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function setting(): HasOne
-{
-    return $this->hasOne(UserSetting::class);
-}
+    {
+        return $this->hasOne(UserSetting::class);
+    }
 
-
-
-
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Client::class);
+    }
 
     public function invoices(): HasMany
-{
-    return $this->hasMany(Invoice::class);
-}
-
+    {
+        return $this->hasMany(Invoice::class);
+    }
 
     public function sendEmailVerificationNotification(): void
     {
