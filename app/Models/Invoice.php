@@ -14,6 +14,7 @@ class Invoice extends Model
     protected $fillable = [
         'user_id',
         'client_id',
+        'invoice_number',
         'title',
         'date',
         'due_date',
@@ -21,6 +22,9 @@ class Invoice extends Model
         'notes',
         'discount_percentage',
         'status',
+        'subtotal',
+        'tax_total',
+        'total',
         'company_name',
         'brand_color',
         'currency',
@@ -42,6 +46,9 @@ class Invoice extends Model
             'due_date' => 'date',
             'payment_date' => 'date',
             'discount_percentage' => 'decimal:2',
+            'subtotal' => 'decimal:2',
+            'tax_total' => 'decimal:2',
+            'total' => 'decimal:2',
         ];
     }
 
@@ -67,12 +74,16 @@ class Invoice extends Model
 
     public function getSubtotalAttribute(): string
     {
-        $sum = '0.00';
-        foreach ($this->items as $item) {
-            $sum = bcadd($sum, $item->line_total, 2);
+        if ($this->items->isNotEmpty()) {
+            $sum = '0.00';
+            foreach ($this->items as $item) {
+                $sum = bcadd($sum, $item->line_total, 2);
+            }
+
+            return $sum;
         }
 
-        return $sum;
+        return number_format((float) ($this->attributes['subtotal'] ?? 0), 2, '.', '');
     }
 
     public function getDiscountedSubtotalAttribute(): string
@@ -84,16 +95,28 @@ class Invoice extends Model
 
     public function getTaxAmountAttribute(): string
     {
-        $sum = '0.00';
-        foreach ($this->taxes as $tax) {
-            $sum = bcadd($sum, $tax->amountForSubtotal($this->discounted_subtotal), 2);
+        if ($this->taxes->isNotEmpty()) {
+            $sum = '0.00';
+            foreach ($this->taxes as $tax) {
+                $sum = bcadd($sum, $tax->amountForSubtotal($this->discounted_subtotal), 2);
+            }
+
+            return $sum;
         }
 
-        return $sum;
+        return number_format((float) ($this->attributes['tax_total'] ?? 0), 2, '.', '');
     }
 
     public function getTotalAttribute(): string
     {
+        if ($this->items->isNotEmpty() || $this->taxes->isNotEmpty()) {
+            return bcadd($this->discounted_subtotal, $this->tax_amount, 2);
+        }
+
+        if (isset($this->attributes['total']) && (float) $this->attributes['total'] > 0) {
+            return number_format((float) $this->attributes['total'], 2, '.', '');
+        }
+
         return bcadd($this->discounted_subtotal, $this->tax_amount, 2);
     }
 }
