@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\UserSettingController;
 use App\Http\Controllers\Api\V1\AccountDeletionRequestController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::patch('/profile', [ProfileController::class, 'update']);
 
+        Route::get('/settings', [UserSettingController::class, 'show']);
+        Route::put('/settings', [UserSettingController::class, 'update']);
+        Route::patch('/settings', [UserSettingController::class, 'update']);
+        Route::post('/settings', [UserSettingController::class, 'update']);
+
         Route::apiResource('clients', ClientController::class);
 
         Route::apiResource('products', ProductController::class);
@@ -51,4 +57,3 @@ Route::prefix('v1')->group(function () {
         return response()->json(['message' => 'Email verified.']);
     })->middleware(['auth:sanctum', 'signed'])->name('verification.verify');
 });
-
